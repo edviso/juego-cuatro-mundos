@@ -1,0 +1,25 @@
+{
+  "id": "/cuatro-mundos/",
+  "name": "Cuatro Mundos",
+  "short_name": "Cuatro Mundos",
+  "description": "Fichas talladas con la fauna de los parques nacionales del Ecuador",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4a2a14",
+  "background_color": "#4a2a14",
+  "categories": ["games"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/mascara-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "iconos/mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "iconos/captura-1.jpg", "sizes": "618x1373", "type": "image/jpeg", "form_factor": "narrow", "label": "Empareja fichas talladas sobre los paisajes de seis parques" },
+    { "src": "iconos/captura-2.jpg", "sizes": "618x1373", "type": "image/jpeg", "form_factor": "narrow", "label": "Cada victoria descubre una especie" },
+    { "src": "iconos/captura-3.jpg", "sizes": "618x1373", "type": "image/jpeg", "form_factor": "narrow", "label": "Completa el álbum con las 22 especies" }
+  ]
+}

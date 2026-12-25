@@ -1,0 +1,183 @@
+/* Madera de día y de noche. Los colores viven en variables; los temas solo cambian esas variables. */
+:root {
+  --tinta: #2b1708; --suave: #654323; --papel: #fbf1dc; --velo-papel: rgba(253, 244, 224, .84); --linea: #b98f5c; --boton: #17604f; --en-boton: #fffaf0;
+  --plancha: #4a2a14; --velo-plancha: linear-gradient(rgba(74, 40, 16, .50), rgba(40, 19, 7, .78)); --en-plancha: #fff1d6; --suave-plancha: #ecd3ab; --hueco: rgba(22, 9, 1, .50);
+  --oro: #ffc93c; --ambar: #ffb52e; --tabla: #f1d9ae; --velo-tabla: linear-gradient(rgba(255, 246, 224, .55), rgba(214, 164, 96, .35)); --canto: #7b4a22; --en-tabla: #2b1708;
+  --velo: rgba(24, 12, 4, .50); --aviso: rgba(43, 22, 8, .90); --en-aviso: #fff3dc; --fondo: #8fc3c4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) {
+  --tinta: #fbeed6; --suave: #dcc19a; --papel: #2b1a0f; --velo-papel: rgba(36, 21, 11, .88); --linea: #80592f; --boton: #7fd6b4; --en-boton: #07140f;
+  --plancha: #24130a; --velo-plancha: linear-gradient(rgba(34, 18, 9, .72), rgba(17, 8, 3, .88)); --en-plancha: #ffedcf; --suave-plancha: #dcc19a; --hueco: rgba(8, 3, 0, .58);
+  --oro: #ffd05c; --ambar: #f0a020; --tabla: #7a5230; --velo-tabla: linear-gradient(rgba(74, 47, 26, .74), rgba(46, 27, 13, .84)); --canto: #23120a; --en-tabla: #ffeed2;
+  --velo: rgba(3, 6, 16, .62); --aviso: rgba(255, 240, 212, .95); --en-aviso: #2b1708; --fondo: #0d1c33;
+  color-scheme: dark;
+} }
+:root[data-tema="oscuro"] {
+  --tinta: #fbeed6; --suave: #dcc19a; --papel: #2b1a0f; --velo-papel: rgba(36, 21, 11, .88); --linea: #80592f; --boton: #7fd6b4; --en-boton: #07140f;
+  --plancha: #24130a; --velo-plancha: linear-gradient(rgba(34, 18, 9, .72), rgba(17, 8, 3, .88)); --en-plancha: #ffedcf; --suave-plancha: #dcc19a; --hueco: rgba(8, 3, 0, .58);
+  --oro: #ffd05c; --ambar: #f0a020; --tabla: #7a5230; --velo-tabla: linear-gradient(rgba(74, 47, 26, .74), rgba(46, 27, 13, .84)); --canto: #23120a; --en-tabla: #ffeed2;
+  --velo: rgba(3, 6, 16, .62); --aviso: rgba(255, 240, 212, .95); --en-aviso: #2b1708; --fondo: #0d1c33;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fondo); color: var(--tinta); font: 16px/1.35 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+html { background: var(--plancha); }      /* lo que asome fuera de la página, del color de la madera */
+button, .boton { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+img { pointer-events: none; -webkit-touch-callout: none; }      /* dejar el dedo encima no abre el menú de «guardar imagen» */
+svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* El paisaje, detrás de todo */
+#paisaje { position: fixed; inset: 0; overflow: hidden; background: var(--fondo); }
+.paisaje, #paisaje canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paisaje { object-fit: cover; object-position: var(--foco, 50% 50%); }
+.paisaje.entra { animation: aclara .9s; } .paisaje.dia { transition: opacity 1.2s; } #paisaje[data-momento="noche"] .dia { opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
+#paisaje[data-momento="dia"] .noche { visibility: hidden; transition: visibility 0s 1.2s; }
+
+#juego { position: relative; height: 100vh; height: 100dvh; display: grid; grid-template-rows: 44px 78px minmax(0, 1fr) 36px 64px; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#juego.escondido { visibility: hidden; }
+#juego > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* La plancha de arriba: barra y bandeja en una sola pieza de madera oscura */
+.barra, .bandeja { background: var(--velo-plancha), url(arte/madera-oscura.webp) center / cover, var(--plancha); color: var(--en-plancha); }
+.barra { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 42px; align-items: center; gap: 8px; padding: env(safe-area-inset-top) 6px 0; margin-top: calc(-1 * env(safe-area-inset-top)); }
+.redondo { width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; padding: 8px; }
+.redondo svg { display: block; width: 24px; height: 24px; stroke-width: 3.4; }
+.donde, .cuenta { line-height: 1.15; min-width: 0; }
+.donde b, .donde small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 4px; margin-bottom: -4px; }
+.donde b { font-size: 1.02rem; } .donde small, .cuenta small { font-size: .78rem; color: var(--suave-plancha); }
+.cuenta { text-align: right; font-variant-numeric: tabular-nums; } .cuenta b { display: block; font-size: 1.12rem; }
+.combo { grid-column: 4; position: relative; width: 40px; height: 40px; display: grid; place-items: center; font-weight: 800; font-size: .92rem; }
+.combo svg { position: absolute; inset: 0; transform: rotate(-90deg); } .combo circle { stroke: rgba(255, 233, 195, .22); stroke-width: 4; }
+.combo #aro { stroke: var(--oro); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: butt; }
+.combo:not([data-nivel]) #aro, .combo[data-nivel="0"] #aro { opacity: 0; } .combo[data-nivel="3"] #aro, .combo[data-nivel="4"] #aro { stroke: #ff9a3c; } .combo[data-nivel="5"] #aro { stroke: #ff6a4d; }
+.combo.salta span { animation: salta .4s; }
+.bandeja { position: relative; border-radius: 0 0 20px 20px; box-shadow: 0 5px 12px rgba(20, 8, 0, .42), inset 0 -2px 0 rgba(255, 226, 176, .16); padding: 2px 8px 8px; }
+.huecos { height: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.hueco { flex: 0 1 56px; min-width: 0; height: 66px; border-radius: 10px; background: var(--hueco); box-shadow: inset 0 3px 7px rgba(0, 0, 0, .60), inset 0 0 0 1px rgba(0, 0, 0, .30), 0 1px 0 rgba(255, 226, 176, .22); }
+/* el último espacio libre avisa: madera iluminada en ámbar, que late tres veces y se queda encendida */
+.apurada .hueco:last-child { background: radial-gradient(ellipse at 50% 42%, #ffe39a, var(--ambar) 48%, #b8690c 100%); box-shadow: inset 0 3px 7px rgba(90, 40, 0, .7), inset 0 0 0 2px rgba(255, 236, 180, .75), 0 0 14px var(--ambar); animation: late .7s ease-in-out 3; }
+
+.tablero { position: relative; margin: 6px 6px 2px; touch-action: none; }
+
+/* Avisos y ayudas */
+.franja { margin: 0; padding: 0 8px; display: grid; place-items: center; position: relative; pointer-events: none; }
+.franja span { padding: 3px 14px; border-radius: 12px; background: var(--aviso); color: var(--en-aviso); font-size: .86rem; font-weight: 600; line-height: 1.1; text-align: center; opacity: 0; transform: translateY(5px); transition: opacity .18s, transform .18s; }
+.franja .visible { opacity: 1; transform: none; }
+.ayudas { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 3px 10px 11px; max-width: 560px; width: 100%; margin: 0 auto; }
+.ayudas button, .hoja button, .boton { background: var(--velo-tabla), url(arte/madera-clara.webp) center / cover, var(--tabla); color: var(--en-tabla); border: 1px solid var(--canto); border-radius: 13px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 0 var(--canto), 0 6px 9px rgba(20, 8, 0, .35); }
+.ayudas button { position: relative; min-height: 48px; padding: 0 6px; display: grid; grid-template-columns: 24px auto; justify-content: center; align-items: center; gap: 6px; }
+.ayudas svg { width: 24px; height: 24px; } .ayudas b { font-size: .92rem; }
+.ayudas small { position: absolute; top: -7px; right: -4px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: grid; place-items: center; background: var(--boton); color: var(--en-boton); font-size: .82rem; font-weight: 800; box-shadow: 0 0 0 2px var(--papel); }
+.ayudas button:active:not(:disabled), .hoja button:active, .boton:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 1px 0 var(--canto); }
+.ayudas button:disabled { opacity: .62; cursor: default; } .ayudas button:disabled small { background: var(--suave); color: var(--papel); }
+
+.flota { position: absolute; transform: translate(-50%, -50%); color: #fff6d8; font-weight: 900; font-size: 1.35rem; text-shadow: 0 0 4px #3b1d06, 0 2px 0 #3b1d06, 0 0 9px #3b1d06; pointer-events: none; animation: flota .95s ease-out forwards; }
+.flota.grande { font-size: 1.85rem; color: var(--oro); }
+.globo { position: absolute; width: min(292px, calc(100% - 16px)); padding: 10px 12px; border-radius: 14px; background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 2px var(--oro), 0 8px 20px rgba(10, 4, 0, .5); pointer-events: none; display: flex; gap: 10px; align-items: center; animation: aparece .22s ease-out; }
+.globo p { margin: 0; font-size: .95rem; font-weight: 600; line-height: 1.25; flex: 1; }
+.globo.largo { display: grid; gap: 8px; } .globo.largo button { justify-self: end; }
+.globo button { pointer-events: auto; min-height: 40px; min-width: 64px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--boton); color: var(--en-boton); font-weight: 700; font-size: .88rem; }
+.globo::after { content: ''; position: absolute; left: var(--punta); width: 14px; height: 14px; margin-left: -7px; background: var(--papel); transform: rotate(45deg); }
+.globo[data-lado="arriba"]::after { bottom: -8px; box-shadow: 2px 2px 0 var(--oro); } .globo[data-lado="abajo"]::after { top: -8px; box-shadow: -2px -2px 0 var(--oro); } .globo[data-lado="ninguno"]::after { display: none; }
+.medidor { position: absolute; left: 6px; top: 128px; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .78); color: #b9ffcf; font: 700 .8rem ui-monospace, monospace; pointer-events: none; }
+
+/* Hojas */
+.capa { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 12px; background: var(--velo); animation: aclara .25s; }
+.hoja { width: min(100%, 440px); max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 20px 18px 22px; border-radius: 22px; display: grid; gap: 12px; color: var(--tinta); background: linear-gradient(var(--velo-papel), var(--velo-papel)), url(arte/madera-clara.webp) center / cover, var(--papel); box-shadow: 0 0 0 3px var(--linea), 0 0 0 8px var(--plancha), 0 18px 40px rgba(0, 0, 0, .5); animation: aparece .28s cubic-bezier(.2, 1.3, .4, 1); }
+.hoja h1 { margin: 0; font: 800 1.55rem/1.15 Georgia, 'Noto Serif', serif; text-align: center; } .hoja h2 { margin: 8px 0 -4px; font-size: .95rem; color: var(--suave); } .hoja p { margin: 0; text-align: center; }
+.hoja .nota { color: var(--suave); font-size: .86rem; text-wrap: balance; }
+.hoja button, .boton { min-height: 46px; padding: 6px 12px; font-weight: 650; display: grid; place-items: center; text-align: center; text-decoration: none; line-height: 1.2; text-wrap: balance; }
+.hoja .principal, .boton.principal { background: var(--boton); color: var(--en-boton); border-color: transparent; font-weight: 800; } .hoja .grande { min-height: 56px; font-size: 1.15rem; }
+.hoja button:disabled { opacity: .75; }
+.fila { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); }
+.derrota .fila, .pausa .fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hoja [aria-pressed="true"], .pagina [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--boton), 0 4px 0 var(--canto); }
+.opciones { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; } .opciones button { font-size: .86rem; padding: 6px 4px; }
+.hoja .interruptor, .pagina .interruptor { display: grid; width: 100%; grid-template-columns: 1fr 52px; align-items: center; justify-items: start; text-align: left; background: none; border: 0; box-shadow: none; padding: 0 2px; min-height: 42px; color: var(--tinta); }
+.interruptor i { width: 52px; height: 30px; border-radius: 15px; background: var(--suave); position: relative; transition: background .18s; opacity: .8; }
+.interruptor i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff8ea; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); transition: transform .18s; }
+.interruptor[aria-checked="true"] i { background: var(--boton); opacity: 1; } .interruptor[aria-checked="true"] i::after { transform: translateX(22px); }
+
+/* Encabezado que no se va al bajar: la flecha para volver y el título. La hoja no lleva margen arriba, o se vería pasar el contenido por encima. */
+.con-cabeza { padding-top: 0; }
+.cabeza { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 -18px; padding: 12px 12px 10px; background: linear-gradient(var(--velo-papel), var(--velo-papel)), url(arte/madera-clara.webp) center / cover, var(--papel); border-bottom: 2px solid var(--linea); }
+.hoja .atras { width: 44px; min-height: 44px; padding: 8px; } .atras svg { width: 26px; height: 26px; stroke-width: 3; }
+.cabeza h1 { font-size: 1.35rem; text-wrap: balance; }
+
+/* Parques: cada nivel, con su paisaje */
+.mapa { display: grid; gap: 12px 10px; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); }
+.hoja .nivel { position: relative; min-height: 112px; padding: 0; overflow: hidden; align-content: end; justify-items: stretch; color: #fff3dc; background: var(--plancha); }
+.nivel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .nivel .pie { position: relative; display: grid; gap: 1px; padding: 26px 10px 8px; text-align: left; background: linear-gradient(rgba(28, 13, 4, 0), rgba(28, 13, 4, .82) 52%); }
+.nivel .pie b { font-size: 1rem; line-height: 1.15; } .nivel small { font-size: .8rem; font-weight: 600; } .nivel .estrellitas { color: #ffd766; font-size: .95rem; line-height: 1.1; letter-spacing: .08em; } .nivel i { font-style: normal; color: rgba(255, 243, 220, .42); }
+.nivel .numero { position: absolute; left: 7px; top: 7px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; font-size: .95rem; background: rgba(43, 20, 6, .88); box-shadow: 0 0 0 1.5px rgba(255, 226, 176, .55); }
+.hoja .nivel:disabled { opacity: 1; } .nivel[data-estado="cerrado"] img { filter: grayscale(.75) brightness(.55); } .nivel .candado { position: absolute; right: 9px; top: 9px; } .candado svg { display: block; width: 24px; height: 24px; stroke: #ffe3b0; }
+.nivel[data-estado="abierto"] { outline: 3px solid var(--oro); outline-offset: -3px; }
+.hoja h1 + .nota { margin-top: -6px; }
+
+/* Álbum */
+.laminas { display: grid; gap: 14px 8px; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+.hoja .lamina { grid-template-columns: minmax(0, 1fr); background: none; border: 0; box-shadow: none; padding: 0; align-content: start; justify-items: center; gap: 5px; font-size: .8rem; font-weight: 650; line-height: 1.15; color: var(--tinta); } .hoja .lamina:active { box-shadow: none; }
+.lamina canvas { filter: drop-shadow(0 3px 4px rgba(20, 8, 0, .4)); } .hueca { width: 88px; height: 113px; margin: 0 11px 13px 0; border-radius: 11px; background: var(--hueco); opacity: .35; }
+.especie { justify-items: center; } .especie .cabeza, .especie .fila { justify-self: stretch; } .grande { min-height: 292px; display: grid; place-items: center; } .grande canvas { filter: drop-shadow(0 9px 12px rgba(20, 8, 0, .5)); animation: gira .5s cubic-bezier(.3, 1.2, .5, 1); }
+.especie em { color: var(--suave); } .especie .dato { font-size: 1.08rem; line-height: 1.4; text-wrap: pretty; }
+
+/* Instalar: pasos numerados */
+.pasos { list-style: none; counter-reset: paso; margin: 4px 0 0; padding: 0; display: grid; gap: 18px; }
+.pasos li { counter-increment: paso; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; } .pasos li::before { content: counter(paso); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--boton); color: var(--en-boton); font-weight: 800; align-self: start; }
+.pasos li > :not(.dibujo) { grid-column: 2 / -1; } .pasos li > p:has(+ .dibujo) { grid-column: 2; } .hoja .pasos p { text-align: left; } .pasos .dice { text-align: center; }
+.dibujo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--papel); box-shadow: inset 0 0 0 1px var(--linea); } .dibujo svg { width: 28px; height: 28px; } .dibujo .puntos { stroke-width: 4; }
+
+/* Copia, espera y preguntas */
+.copia textarea { width: 100%; min-height: 96px; resize: vertical; padding: 10px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); font: 16px/1.35 ui-monospace, monospace; } .copia textarea::placeholder { color: var(--suave); opacity: 1; font-family: system-ui, sans-serif; }
+.dice { font-weight: 700; } .dice:empty { display: none; }
+.cargando { width: min(100%, 300px); } .avance { height: 10px; border-radius: 5px; background: var(--hueco); overflow: hidden; } .avance::after { content: ''; display: block; height: 100%; background: var(--boton); transform-origin: left; transform: scaleX(var(--carga, 0)); transition: transform .2s; }
+
+.capa[data-hoja="portada"] { background: radial-gradient(ellipse 110% 32% at 50% 51%, rgba(18, 9, 3, .50), rgba(18, 9, 3, .32) 45%, rgba(18, 9, 3, 0)), linear-gradient(rgba(20, 10, 4, .16), rgba(20, 10, 4, .05) 40%, rgba(20, 10, 4, .38)); }
+.portada { background: none; box-shadow: none; gap: 14px; justify-items: center; overflow: visible; }
+.portada h1 { font-size: 2.7rem; line-height: 1; color: #ffeccb; text-shadow: 0 2px 0 #7a4a20, 0 4px 0 #3d200c, 0 0 3px #2a1405, 0 8px 18px rgba(20, 8, 0, .8); }
+.portada .lema { color: #fff3dc; font-weight: 700; text-shadow: 0 1px 3px #1c0c02, 0 0 9px #1c0c02, 0 0 14px #1c0c02; }
+.portada .nota:empty { display: none; } .portada .nota { color: #fff3dc; font-weight: 600; background: rgba(38, 19, 7, .78); padding: 5px 14px; border-radius: 12px; }
+.portada > button { width: min(100%, 290px); position: relative; overflow: hidden; } .portada button:disabled { opacity: 1; } .portada .fila { width: min(100%, 290px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .portada .fila button { padding: 6px 2px; font-size: .95rem; }
+.portada button:disabled::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .28); transform-origin: left; transform: scaleX(var(--carga, 0)); transition: transform .2s; }
+.abanico { display: flex; justify-content: center; margin-bottom: 6px; filter: drop-shadow(0 10px 12px rgba(15, 6, 0, .5)); } .abanico canvas:nth-child(1) { transform: rotate(-11deg) translate(12px, 9px); } .abanico canvas:nth-child(2) { z-index: 1; transform: scale(1.12); } .abanico canvas:nth-child(3) { transform: rotate(11deg) translate(-12px, 9px); }
+
+.estrellas { display: flex; justify-content: center; gap: 6px; } .estrellas span { width: 62px; height: 62px; } .estrellas span:nth-child(2) { transform: translateY(-9px); }
+.estrellas path { fill: rgba(120, 82, 42, .22); stroke: rgba(90, 56, 24, .6); stroke-width: 1.4; }
+.estrellas .ganada path { fill: var(--oro); stroke: #7a4a00; } .estrellas .ganada svg { animation: salta .5s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 2px 2px rgba(60, 30, 0, .5)); }
+.hoja .cifras { font-weight: 700; font-variant-numeric: tabular-nums; }
+.descubierta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; opacity: 0; } .descubierta.visible { opacity: 1; } .descubierta.visible .carta { animation: gira .62s cubic-bezier(.3, 1.2, .5, 1); }
+.descubierta .datos { display: grid; gap: 3px; } .descubierta p, .descubierta h2 { text-align: left; margin: 0; } .descubierta h2 { font-size: 1.12rem; color: var(--tinta); line-height: 1.15; } .descubierta small { font-size: .82rem; color: var(--suave); font-weight: 700; } .descubierta em { font-size: .82rem; color: var(--suave); } .descubierta p { font-size: .95rem; margin-top: 4px; }
+
+@keyframes salta { 0% { transform: scale(.4); } 55% { transform: scale(1.28); } }
+@keyframes late { 50% { filter: brightness(1.22); transform: scale(1.05); } }
+@keyframes flota { from { opacity: 0; margin-top: 6px; } 18% { opacity: 1; } to { opacity: 0; margin-top: -52px; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes aclara { from { opacity: 0; } }
+@keyframes gira { from { transform: perspective(600px) rotateY(100deg) scale(.7); } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } .combo #aro { transition-duration: inherit !important; } }
+
+@media (min-width: 700px) and (min-height: 700px) { .hueco { flex-basis: 60px; } .hoja { width: 480px; } .portada h1 { font-size: 3.6rem; } }
+@media (min-width: 700px) { .hoja.parques, .hoja.album { width: min(100%, 900px); } .mapa { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .laminas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+/* Tablet: todo crece, también la bandeja */
+@media (min-width: 700px) and (min-height: 1000px) {
+  #juego { grid-template-rows: 52px 116px minmax(0, 1fr) 44px 78px; }
+  .huecos { gap: 12px; } .hueco { flex-basis: 84px; height: 100px; border-radius: 14px; } .donde b { font-size: 1.2rem; } .cuenta b { font-size: 1.35rem; } .donde small, .cuenta small { font-size: .9rem; }
+  .franja span { font-size: 1rem; } .ayudas button { min-height: 58px; } .ayudas b { font-size: 1.05rem; } .hoja { width: 540px; font-size: 1.08rem; } .medidor { top: 176px; }
+}
+/* Teléfono tumbado: el tablero ocupa todo el alto, con la bandeja a un lado y las ayudas al otro. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #juego { grid-template: 'barra tablero ayudas' 44px 'bandeja tablero ayudas' minmax(0, 1fr) 'franja tablero ayudas' 72px / minmax(200px, 1fr) minmax(0, 2fr) 132px; }
+  .barra { grid-area: barra; } .bandeja { grid-area: bandeja; border-radius: 0 0 20px 0; } .huecos { flex-wrap: wrap; align-content: center; } .tablero { grid-area: tablero; } .franja { grid-area: franja; }
+  .ayudas { grid-area: ayudas; grid-template-columns: none; align-content: center; grid-auto-rows: 56px; gap: 16px; padding: 8px 14px 8px 4px; } .hueco { flex: 0 0 52px; height: 62px; } .medidor { top: auto; bottom: 6px; }
+  .hoja { width: min(100%, 720px); } .derrota .fila, .pausa .fila { grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); }
+  .portada { grid-template-columns: auto minmax(0, 300px); justify-content: center; gap: 10px 34px; } .portada > * { grid-column: 2; } .portada h1 { font-size: 2.2rem; } .portada .abanico { grid-area: 1 / 1 / span 6; align-self: center; zoom: 1.15; margin: 0; }
+  .especie { grid-template-columns: auto minmax(0, 1fr); gap: 10px 26px; } .especie > * { grid-column: 2; } .especie .cabeza { grid-column: 1 / -1; } .especie .grande { grid-area: 2 / 1 / span 5; min-height: 0; zoom: .86; }
+}
+
+/* Páginas aparte, que sí se desplazan */
+.pagina { overflow: auto; height: auto; min-height: 100%; background: linear-gradient(var(--velo-papel), var(--velo-papel)), url(arte/madera-clara.webp) center / 420px, var(--papel); }
+.pagina main { max-width: 760px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.pagina h1 { margin: 0; font: 800 1.7rem/1.15 Georgia, 'Noto Serif', serif; } .pagina h2 { margin: 16px 0 8px; font-size: 1rem; color: var(--suave); text-wrap: balance; } .pagina p { margin: 0; }

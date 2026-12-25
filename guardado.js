@@ -20,7 +20,7 @@ function revisar(crudo) {
   pieza('modo', () => crudo.modo === 'clasico' || crudo.modo === 'zen', () => { datos.modo = crudo.modo; });
   pieza('nivel', () => entero(crudo.nivel, 1, 1e6), () => { datos.nivel = crudo.nivel; });
   pieza('niveles', () => objeto(crudo.progreso.niveles) && Object.entries(crudo.progreso.niveles).every(([n, v]) => entero(Number(n), 1, 1e6) && objeto(v) && entero(v.estrellas, 0, 3) && entero(v.puntos, 0, 1e9)),
-    () => { for (const [n, v] of Object.entries(crudo.progreso.niveles)) datos.progreso.niveles[Number(n)] = { estrellas: v.estrellas, puntos: v.puntos }; });
+    () => { for (const [n, v] of Object.entries(crudo.progreso.niveles)) datos.progreso.niveles[Number(n)] = { estrellas: v.estrellas, puntos: v.puntos, ...(entero(v.tiempo, 1, 1e12) && { tiempo: v.tiempo }) }; });      // un tiempo que no se entiende se pierde él solo, no el nivel
   pieza('album', () => Array.isArray(crudo.progreso.album) && new Set(crudo.progreso.album).size === crudo.progreso.album.length && crudo.progreso.album.every((id) => Object.hasOwn(REGION_DE, id)),
     () => { datos.progreso.album = [...crudo.progreso.album]; });
   pieza('ajustes', () => objeto(crudo.ajustes) && Object.keys(AJUSTES).every((k) => (k === 'tema' ? TEMAS.includes(crudo.ajustes[k]) : typeof crudo.ajustes[k] === 'boolean')),

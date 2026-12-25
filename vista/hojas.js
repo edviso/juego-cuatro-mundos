@@ -9,6 +9,7 @@ const PROTEGIDA = 500;                                    // una hoja que sale s
 const ESTRELLA = 'M20 3.2l5 10.9 11.9 1.3-8.9 8 2.5 11.8L20 29.2 9.5 35.2 12 23.4l-8.9-8L15 14.1z';
 const ATRAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg>', CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9h-13z"/></svg>';
 const COMPARTIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8.3 6.8L12 3.2l3.7 3.6M8 10H5.5v10.8h13V10H16"/></svg>', PUNTOS = '<svg viewBox="0 0 24 24" aria-hidden="true" class="puntos"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg>';
+const RELOJ = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.4 2.2"/></svg>';
 const lista = (nombres) => (nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`);
 
 export function crearHojas({ capa, hoja, sonar }) {
@@ -72,10 +73,10 @@ export function crearHojas({ capa, hoja, sonar }) {
       abrir('pausa', [nuevo('h1', '', pausa.titulo), nuevo('p', 'nota', donde), boton(pausa.continuar, continuar, 'principal grande'), fila(boton(TEXTOS.parques.corto, parques), boton(TEXTOS.album.titulo, album), boton(TEXTOS.ajustes.titulo, ajustes), boton(pausa.reiniciar, reiniciar))], { sola });
     },
 
-    /** `niveles`: [{ nivel, parque, nombre, estado: 'cerrado' | 'abierto' | 'ganado', estrellas, enJuego }] */
+    /** `niveles`: [{ nivel, parque, nombre, estado: 'cerrado' | 'abierto' | 'ganado', estrellas, tiempo, enJuego }]. `tiempo`, el mejor, en milisegundos; falta si no se sabe. */
     parques({ volver, modo, elegirModo, niveles, ir }) {
       const { parques: p, modos } = TEXTOS, mapa = nuevo('div', 'mapa'), que = nuevo('p', 'nota', modos.que[modo]);
-      for (const { nivel, parque, nombre, estado, estrellas, enJuego } of niveles) {
+      for (const { nivel, parque, nombre, estado, estrellas, tiempo, enJuego } of niveles) {
         const b = boton('', () => ir(nivel), 'nivel'), foto = nuevo('img'), pie = nuevo('span', 'pie'), marca = nuevo('small', 'marcas');
         foto.alt = ''; foto.loading = 'lazy'; foto.decoding = 'async'; foto.src = direccionDe(`paisajes/${parque}-mini.webp`);
         if (estado === 'cerrado') { marca.textContent = `Gana el nivel ${nivel - 1}`; b.disabled = true; const c = nuevo('span', 'candado'); c.innerHTML = CANDADO; b.append(c); }
@@ -83,8 +84,10 @@ export function crearHojas({ capa, hoja, sonar }) {
         else if (estado === 'abierto') marca.textContent = p.porJugar;
         else if (estrellas) { marca.append('★'.repeat(estrellas), nuevo('i', '', '★'.repeat(3 - estrellas))); marca.classList.add('estrellitas'); }
         else marca.textContent = p.enZen;
-        pie.append(nuevo('b', '', nombre), marca); b.prepend(foto); b.append(nuevo('span', 'numero', nivel), pie); b.dataset.estado = estado;
-        b.setAttribute('aria-label', `Nivel ${nivel}, ${nombre}: ${estado === 'ganado' && estrellas && !enJuego ? `${estrellas} de 3 estrellas` : estado === 'cerrado' ? `${p.cerrado}. ${marca.textContent}` : marca.textContent}`); mapa.append(b);
+        pie.append(nuevo('b', '', nombre), marca);
+        if (tiempo && !enJuego) { const t = nuevo('small', 'tiempo'); t.innerHTML = RELOJ; t.append(minutos(tiempo)); pie.append(t); }
+        b.prepend(foto); b.append(nuevo('span', 'numero', nivel), pie); b.dataset.estado = estado;
+        b.setAttribute('aria-label', `Nivel ${nivel}, ${nombre}: ${estado === 'ganado' && estrellas && !enJuego ? `${estrellas} de 3 estrellas${tiempo ? ` en ${minutos(tiempo)}` : ''}` : estado === 'cerrado' ? `${p.cerrado}. ${marca.textContent}` : marca.textContent}`); mapa.append(b);
       }
       abrir('parques', [cabeza(p.titulo, volver), opciones(modos.elegir, [['clasico', modos.clasico], ['zen', modos.zen]], modo, (m) => { que.textContent = modos.que[m]; elegirModo(m); }), que, mapa]);
     },

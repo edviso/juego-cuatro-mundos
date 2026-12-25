@@ -230,7 +230,7 @@ function verParques(volver) {
     volver, modo: datos.modo, elegirModo: (modo) => { datos.modo = modo; escribir(); }, ir: (nivel) => escoger(nivel, () => verParques(volver)),
     niveles: Array.from({ length: cuantosNiveles(progreso) }, (_, i) => {
       const nivel = i + 1, parque = parqueDelNivel(nivel), marca = progreso.niveles[nivel];
-      return { nivel, parque, nombre: PARQUES[parque].nombre, estado: marca ? 'ganado' : estaAbierto(progreso, nivel) ? 'abierto' : 'cerrado', estrellas: marca?.estrellas ?? 0, enJuego: nivel === enJuego };
+      return { nivel, parque, nombre: PARQUES[parque].nombre, estado: marca ? 'ganado' : estaAbierto(progreso, nivel) ? 'abierto' : 'cerrado', estrellas: marca?.estrellas ?? 0, tiempo: marca?.tiempo, enJuego: nivel === enJuego };
     }),
   });
 }
